@@ -1,0 +1,25 @@
+# Render Blueprint: เว็บแบบ static (Next.js export -> โฟลเดอร์ out)
+services:
+  - type: web
+    name: smart-event
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://wgrmsjfuvsddarykdoos.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_KEY
+        value: sb_publishable_EHB7IbAZ7kjlP63ldxWwBA_HBXwFNQM
+      - key: NODE_VERSION
+        value: "20"
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
