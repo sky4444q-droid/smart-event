@@ -5,6 +5,7 @@ import Shell from '@/components/Shell';
 import Icon from '@/components/Icon';
 import { Empty, FileLink, Msg, useAsync } from '@/components/ui';
 import { sb, q } from '@/lib/db';
+import { withTitles } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { canApprove, roleLabel, isStaff, money, span, today, thaiDate, bkk } from '@/lib/fmt';
 
@@ -26,8 +27,8 @@ export default function AdminHome() {
     const [pendingCount, newBills, pending, budgets, bills] = await Promise.all([
       count('bookings', (r) => r.eq('status', 'รออนุมัติ').gte('end_time', now)),
       count('expenses', (r) => r.gte('created_at', weekAgo)),
-      q<any[]>(sb.from('bookings').select('booking_id,start_time,end_time,purpose,venues(name),projects(title),users(full_name)')
-        .eq('status', 'รออนุมัติ').gte('end_time', now).order('start_time').limit(5)),
+      q<any[]>(sb.from('bookings').select('booking_id,project_id,start_time,end_time,purpose,venues(name),users(full_name)')
+        .eq('status', 'รออนุมัติ').gte('end_time', now).order('start_time').limit(5)).then(withTitles),
       q<any[]>(sb.from('v_project_budget_summary').select('project_id,project_title,owner_type,total_budget,total_spent,remaining_budget')),
       q<any[]>(sb.from('expenses').select('expense_id,project_id,description,category,amount,receipt_url,created_at,projects(title)')
         .order('created_at', { ascending: false }).limit(5)),

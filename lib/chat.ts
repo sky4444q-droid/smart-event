@@ -2,6 +2,7 @@
 // ทุกคำสั่งใช้สิทธิ์ของผู้ใช้ที่ล็อกอินอยู่ (RLS) จึงเห็นได้แค่ข้อมูลที่ตัวเองเกี่ยวข้อง
 // คำถามนอกเรื่อง หรือเรื่องที่บทบาทนี้ไม่มีสิทธิ์ ระบบจะไม่ตอบ
 import { sb, q } from './db';
+import { withTitles } from './projects';
 import { User } from './session';
 import { canApprove, isStaff, money, span, iso, today, thaiDate, roleLabel } from './fmt';
 
@@ -220,7 +221,7 @@ async function requests(user: User): Promise<Reply> {
 
 async function certificates(user: User): Promise<Reply> {
   const intent = 'เกียรติบัตร';
-  const rows = await q<any[]>(sb.from('certificates').select('certificate_id,issued_date,projects(title)').eq('student_id', user.user_id).order('issued_date', { ascending: false }));
+  const rows = await q<any[]>(sb.from('certificates').select('certificate_id,project_id,issued_date').eq('student_id', user.user_id).order('issued_date', { ascending: false })).then(withTitles);
   if (rows.length === 0) return { intent, text: 'คุณยังไม่มีเกียรติบัตร' };
   return {
     intent,

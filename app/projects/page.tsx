@@ -34,7 +34,7 @@ export default function ProjectsPage() {
 
   return (
     <Shell title={seesAll(user?.role) ? 'โครงการทั้งหมด' : staff ? 'ชมรมและงานที่ฉันดูแล' : user?.role === 'อาจารย์' ? 'งานที่ฉันดูแล' : 'โครงการ'}
-      lead={seesAll(user?.role) ? 'สร้างโครงการ ตั้งงบ และดูการใช้เงินของทุกโครงการ' : staff ? 'เห็นเฉพาะชมรมและงานที่คุณเป็นอาจารย์ที่ดูแล' : user?.role === 'อาจารย์' ? 'งานของคณะหรือมหาวิทยาลัยที่คุณเป็นผู้รับผิดชอบ' : 'โครงการที่คุณรับผิดชอบหรือเข้าร่วม'}>
+      lead={seesAll(user?.role) ? 'สร้างโครงการ ตั้งงบ และดูการใช้เงินของทุกโครงการ' : staff ? 'เห็นเฉพาะชมรมและงานที่คุณเป็นอาจารย์ที่ดูแล' : user?.role === 'อาจารย์' ? 'งานของคณะหรือมหาวิทยาลัยที่คุณเป็นผู้รับผิดชอบ' : 'โครงการที่คุณเป็นผู้รับผิดชอบหรือคณะกรรมการ'}>
       {seesAll(user?.role) && <button className="btn" onClick={() => setCreating(true)}>สร้างโครงการ</button>}
       <div className="panel" style={{ marginTop: staff ? 12 : 0 }}><div className="grid three">
         <Field label="ค้นหา"><input value={text} onChange={(e) => setText(e.target.value)} placeholder="ชื่อโครงการ" /></Field>
@@ -44,7 +44,7 @@ export default function ProjectsPage() {
       <Msg text={msg} kind="good" /><Msg text={list.error} />
       <div className="list two">
         {list.loading && !list.data && <Skeleton rows={4} />}
-        {list.data && rows.length === 0 && <Empty>{list.data.length ? 'ไม่พบโครงการตามตัวกรอง' : 'ยังไม่มีโครงการที่คุณถืองบหรือเข้าร่วม'}</Empty>}
+        {list.data && rows.length === 0 && <Empty>{list.data.length ? 'ไม่พบโครงการตามตัวกรอง' : 'ยังไม่มีโครงการที่คุณเป็นผู้รับผิดชอบหรือคณะกรรมการ'}</Empty>}
         {rows.map((p) => (
           <Link key={p.project_id} href={'/project/?id=' + encodeURIComponent(p.project_id)} className="card" style={{ textDecoration: 'none' }}>
             <h3>{p.project_title}</h3>

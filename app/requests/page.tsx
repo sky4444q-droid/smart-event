@@ -4,12 +4,13 @@ import Shell, { Skeleton } from '@/components/Shell';
 import Icon from '@/components/Icon';
 import { Empty, Field, FileLink, Msg, Tag, useAsync } from '@/components/ui';
 import { sb, q, uploadFile } from '@/lib/db';
+import { withTitles } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { REQUEST_TYPES, dateSpan, span, iso, toMin, today, timeOptions, bkk, thaiDate } from '@/lib/fmt';
 
 const SELECT = 'request_id,request_type,start_time,end_time,reason,evidence_url,status,teacher_note,acknowledged_at,created_at,project_id,course_code,' +
   'student:users!student_requests_student_id_fkey(full_name,student_code,major),' +
-  'teacher:users!student_requests_teacher_id_fkey(full_name),projects(title),courses(course_name)';
+  'teacher:users!student_requests_teacher_id_fkey(full_name),courses(course_name)';
 
 const DOC_ASKS = ['ขอใบรับรองแพทย์', 'ขอใบเสร็จร้านขายยาหรือรูปยาที่ซื้อ', 'ขอหนังสือรับรองจากผู้ปกครอง', 'ขอหลักฐานการเข้าร่วมกิจกรรม'];
 
@@ -34,9 +35,10 @@ function StudentRequests({ userId }: { userId: string }) {
   const [err, setErr] = useState('');
   const data = useAsync(async () => {
     const [list, courses, projects] = await Promise.all([
-      q<any[]>(sb.from('student_requests').select(SELECT).eq('student_id', userId).order('created_at', { ascending: false })),
+      q<any[]>(sb.from('student_requests').select(SELECT).eq('student_id', userId).order('created_at', { ascending: false })).then(withTitles),
       q<any[]>(sb.from('courses').select('course_code,course_name,teacher_id,teacher:users!courses_teacher_id_fkey(full_name)').order('course_code')),
-      q<any[]>(sb.from('projects').select('project_id,title').order('project_id')),
+      // โครงการที่นักศึกษามีชื่ออยู่ (ทุกตำแหน่ง) คืนแค่รหัสกับชื่อ ไว้เลือกในใบเช็คเวลากิจกรรม
+      q<any[]>(sb.rpc('fn_my_activity_projects')),
     ]);
     return { list, courses, projects };
   }, [userId]);
@@ -191,7 +193,7 @@ function TeacherInbox({ userId }: { userId: string }) {
     let r = sb.from('student_requests').select(SELECT).eq('teacher_id', userId).order('created_at', { ascending: false });
     if (status) r = r.eq('status', status);
     if (type) r = r.eq('request_type', type);
-    return q<any[]>(r);
+    return q<any[]>(r).then(withTitles);
   }, [userId, status, type]);
 
   async function update(id: string, patch: any, done: string) {

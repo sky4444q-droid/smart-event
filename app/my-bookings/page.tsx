@@ -5,6 +5,7 @@ import Shell, { Skeleton } from '@/components/Shell';
 import { ConfirmButton, Empty, Msg, useAsync } from '@/components/ui';
 import { BookingCard, BOOKING_SELECT } from '@/components/booking';
 import { sb, q } from '@/lib/db';
+import { withTitles } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { ACTIVE } from '@/lib/fmt';
 
@@ -16,7 +17,7 @@ function MyBookings() {
   const [err, setErr] = useState('');
 
   const list = useAsync(() => q<any[]>(sb.from('bookings').select(BOOKING_SELECT)
-    .eq('user_id', user!.user_id).order('start_time', { ascending: false })), [user?.user_id]);
+    .eq('user_id', user!.user_id).order('start_time', { ascending: false })).then(withTitles), [user?.user_id]);
 
   async function cancel(id: string) {
     try {

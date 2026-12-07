@@ -50,7 +50,7 @@ export function EquipmentPicker({ stock, cart, setCart }: { stock: Stock[] | nul
 }
 
 export const BOOKING_SELECT = 'booking_id,user_id,start_time,end_time,status,purpose,attendees,cost,request_id,payment_status,' +
-  'venues(name,venue_type),projects(title),users(full_name),booking_equipments(quantity,equipments(name))';
+  'project_id,venues(name,venue_type),users(full_name),booking_equipments(quantity,equipments(name))';
 
 export function BookingCard({ b, showUser, children }: { b: any; showUser?: boolean; children?: ReactNode }) {
   const eq = (b.booking_equipments || []).map((x: any) => `${x.equipments?.name} × ${x.quantity}`).join(', ');

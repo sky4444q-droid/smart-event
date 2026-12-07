@@ -4,6 +4,7 @@ import Shell, { Skeleton } from '@/components/Shell';
 import { ConfirmButton, Empty, Field, Msg, useAsync } from '@/components/ui';
 import { BookingCard, BOOKING_SELECT } from '@/components/booking';
 import { sb, q } from '@/lib/db';
+import { withTitles } from '@/lib/projects';
 import { canApprove, isStaff } from '@/lib/fmt';
 import { useSession } from '@/lib/session';
 
@@ -22,7 +23,7 @@ export default function AdminBookings() {
     if (status !== 'ทั้งหมด') r = r.eq('status', status);
     if (when === 'upcoming') r = r.gte('end_time', new Date().toISOString());
     if (when === 'past') r = r.lt('end_time', new Date().toISOString());
-    return q<any[]>(r.limit(200));
+    return q<any[]>(r.limit(200)).then(withTitles);
   }, [status, when]);
 
   async function update(id: string, patch: any, done: string) {

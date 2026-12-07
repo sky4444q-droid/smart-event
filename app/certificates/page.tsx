@@ -2,13 +2,14 @@
 import Shell, { Skeleton } from '@/components/Shell';
 import { Empty, FileLink, Msg, useAsync } from '@/components/ui';
 import { sb, q } from '@/lib/db';
+import { withTitles } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { thaiDate } from '@/lib/fmt';
 
 export default function Certificates() {
   const { user } = useSession();
-  const list = useAsync(() => q<any[]>(sb.from('certificates').select('certificate_id,issued_date,certificate_url,projects(title)')
-    .eq('student_id', user!.user_id).order('issued_date', { ascending: false })), [user?.user_id]);
+  const list = useAsync(() => q<any[]>(sb.from('certificates').select('certificate_id,project_id,issued_date,certificate_url')
+    .eq('student_id', user!.user_id).order('issued_date', { ascending: false })).then(withTitles), [user?.user_id]);
 
   return (
     <Shell title="เกียรติบัตรของฉัน" lead="เกียรติบัตรจากโครงการที่เข้าร่วม ฝ่ายกิจการนักศึกษาจะออกให้หลังจบโครงการ" allow={(r) => r === 'นักศึกษา'}>
