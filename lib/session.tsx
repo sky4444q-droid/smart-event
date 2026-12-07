@@ -6,12 +6,12 @@ export type User = { user_id: string; full_name: string; role: string; email: st
 type Ctx = { user: User | null; ready: boolean; login: (email: string, pass: string) => Promise<void>; logout: () => Promise<void> };
 
 const SessionCtx = createContext<Ctx>({ user: null, ready: false, login: async () => {}, logout: async () => {} });
-const COLS = 'user_id,full_name,role,email,student_code,major';
 
 /** ล็อกอินผ่าน Supabase Auth (รหัสผ่านถูกเข้ารหัสที่ฝั่ง Supabase) แล้วดึงข้อมูลผู้ใช้จากตาราง users */
 async function profileOf(authId: string | undefined): Promise<User | null> {
   if (!authId) return null;
-  const rows = await q<User[]>(sb.from('users').select(COLS).eq('auth_id', authId));
+  // อ่านโปรไฟล์ตัวเองผ่านฟังก์ชันในฐานข้อมูล (อีเมลของคนอื่นถูกปิดไว้ อ่านตรงจากตารางไม่ได้)
+  const rows = await q<User[]>(sb.rpc('fn_my_profile'));
   return rows[0] || null;
 }
 

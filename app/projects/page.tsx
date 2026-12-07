@@ -19,15 +19,13 @@ export default function ProjectsPage() {
 
   const list = useAsync(async () => {
     if (!user) return [];
-    let r = sb.from('v_project_budget_summary').select('*').order('project_id');
-    if (!staff) {
-      const mine = await q<any[]>(sb.from('project_participants').select('project_id').eq('student_id', user.user_id));
-      const own = await q<any[]>(sb.from('projects').select('project_id').eq('created_by', user.user_id));
-      const ids = [...new Set([...mine, ...own].map((x) => x.project_id))];
-      if (!ids.length) return [];
-      r = r.in('project_id', ids);
-    }
-    return q<any[]>(r);
+    // รายชื่อโครงการมาจากตาราง projects (RLS กรองให้แล้ว) ส่วนงบมาจากวิวที่เปิดให้เฉพาะทีมงาน
+    const [projects, budgets] = await Promise.all([
+      q<any[]>(sb.from('projects').select('project_id,title,owner_type,project_type,fiscal_year,owner:users(full_name)').order('project_id')),
+      q<any[]>(sb.from('v_project_budget_summary').select('project_id,total_budget,total_spent,remaining_budget')),
+    ]);
+    const money = new Map(budgets.map((b) => [b.project_id, b]));
+    return projects.map((p) => ({ ...p, project_title: p.title, creator_name: p.owner?.full_name, money: money.get(p.project_id) || null }));
   }, [user?.user_id, staff]);
 
   const rows = (list.data || []).filter((p) => (!owner || p.owner_type === owner) && (!ptype || p.project_type === ptype)
@@ -50,8 +48,10 @@ export default function ProjectsPage() {
           <Link key={p.project_id} href={'/project/?id=' + encodeURIComponent(p.project_id)} className="card" style={{ textDecoration: 'none' }}>
             <h3>{p.project_title}</h3>
             <p className="meta">{[p.owner_type, p.project_type, p.fiscal_year && `ปีงบ ${p.fiscal_year}`, p.creator_name && `ผู้รับผิดชอบ ${p.creator_name}`].filter(Boolean).join(' · ')}</p>
-            <BudgetBar budget={Number(p.total_budget)} spent={Number(p.total_spent)} />
-            <p className="meta">ใช้ไป {money(p.total_spent)} จาก {money(p.total_budget)} · {Number(p.remaining_budget) < 0 ? <b style={{ color: 'var(--no)' }}>เกินงบ {money(-p.remaining_budget)}</b> : `เหลือ ${money(p.remaining_budget)}`}</p>
+            {p.money ? <>
+              <BudgetBar budget={Number(p.money.total_budget)} spent={Number(p.money.total_spent)} />
+              <p className="meta">ใช้ไป {money(p.money.total_spent)} จาก {money(p.money.total_budget)} · {Number(p.money.remaining_budget) < 0 ? <b style={{ color: 'var(--no)' }}>เกินงบ {money(-p.money.remaining_budget)}</b> : `เหลือ ${money(p.money.remaining_budget)}`}</p>
+            </> : <p className="meta">คุณเป็นผู้เข้าร่วม งบประมาณเปิดให้เฉพาะทีมงาน</p>}
           </Link>
         ))}
       </div>

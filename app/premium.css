@@ -352,3 +352,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); backdrop-filter: blur(6px); }
 }
 .recall button:hover { background: var(--brand); }
 .recall button:active { transform: scale(.96); }
+
+/* ป้ายตัวเลขบนไทล์ไม่ทับชื่อเมนู */
+.tile:has(.tile-badge) { padding-right: 58px; }
+.tile-badge { top: 10px; right: 10px; }

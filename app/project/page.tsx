@@ -18,14 +18,16 @@ function ProjectDetail() {
   const [err, setErr] = useState('');
 
   const data = useAsync(async () => {
-    const [p, expenses, bookings, people, certs] = await Promise.all([
-      q<any>(sb.from('projects').select('*,owner:users(full_name,role)').eq('project_id', id).maybeSingle()),
+    // งบอ่านผ่านวิวที่เช็คสิทธิ์ (ทีมงาน อาจารย์ที่ดูแล หัวหน้าฝ่าย) ผู้เข้าร่วมทั่วไปจะได้ค่าว่าง
+    const [p, money, expenses, bookings, people, certs] = await Promise.all([
+      q<any>(sb.from('projects').select('project_id,title,description,created_by,owner_type,project_type,fiscal_year,owner:users(full_name,role)').eq('project_id', id).maybeSingle()),
+      q<any[]>(sb.from('v_project_budget_summary').select('total_budget,total_spent').eq('project_id', id)),
       q<any[]>(sb.from('expenses').select('*').eq('project_id', id).order('created_at', { ascending: false })),
       q<any[]>(sb.from('bookings').select('booking_id,start_time,end_time,status,cost,venues(name)').eq('project_id', id).order('start_time', { ascending: false })),
       q<any[]>(sb.from('project_participants').select('participant_id,role_in_project,joined_at,student_id,users(full_name,student_code)').eq('project_id', id).order('joined_at')),
       q<any[]>(sb.from('certificates').select('certificate_id,student_id,issued_date,certificate_url,users(full_name)').eq('project_id', id)),
     ]);
-    return { p, expenses, bookings, people, certs };
+    return { p: p && { ...p, budget_amount: money[0]?.total_budget ?? null }, team: money.length > 0, expenses, bookings, people, certs };
   }, [id]);
 
   const d = data.data;
@@ -36,7 +38,6 @@ function ProjectDetail() {
   const p = d.p;
   const holder = user?.user_id === p.created_by;
   const canEdit = holder || staff;
-  const member = holder || staff || d.people.some((m) => m.student_id === user?.user_id);
   const spent = d.expenses.reduce((s, e) => s + Number(e.amount), 0);
   const budget = Number(p.budget_amount);
   const ok = (m: string) => { setMsg(m); setErr(''); data.reload(); };
@@ -53,13 +54,14 @@ function ProjectDetail() {
       </div>
       {p.description && <p style={{ marginBottom: 12 }}>{p.description}</p>}
 
-      <HpBar budget={budget} spent={spent} />
+      {d.team ? <HpBar budget={budget} spent={spent} />
+        : <div className="note">งบประมาณและบิลของโครงการนี้เปิดให้เฉพาะผู้รับผิดชอบ สตาฟดำเนินงาน และอาจารย์ที่ดูแล</div>}
       <Msg text={msg} kind="good" /><Msg text={err} />
 
-      {/* บิลที่ใช้จ่าย */}
-      <div className="section">
+      {/* บิลที่ใช้จ่าย (เฉพาะทีมงาน) */}
+      {d.team && <div className="section">
         <div className="row spread"><h2>บิลที่ใช้ไป</h2><span className="meta">{d.expenses.length} บิล</span></div>
-        {member && <ExpenseForm projectId={id} onDone={() => ok('อัปบิลแล้ว ระบบหักงบให้แล้ว')} />}
+        {d.team && <ExpenseForm projectId={id} onDone={() => ok('อัปบิลแล้ว ระบบหักงบให้แล้ว')} />}
         <div className="bills">
           {d.expenses.length === 0 && <Empty>ยังไม่มีบิล งบยังเต็มหลอด</Empty>}
           {d.expenses.map((e) => (
@@ -75,7 +77,7 @@ function ProjectDetail() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* การจอง */}
       <div className="section">
@@ -103,7 +105,8 @@ function ProjectDetail() {
               <div key={m.participant_id} className="card">
                 <div className="row spread">
                   <div><b>{m.users?.full_name}</b><div className="meta">{[m.users?.student_code, m.role_in_project].filter(Boolean).join(' · ')}</div></div>
-                  {cert ? <FileLink url={cert.certificate_url}>เกียรติบัตร</FileLink> : <span className="tag off">ยังไม่มีเกียรติบัตร</span>}
+                  {cert ? <FileLink url={cert.certificate_url}>เกียรติบัตร</FileLink>
+                    : (d.team || m.student_id === user?.user_id) && <span className="tag off">ยังไม่มีเกียรติบัตร</span>}
                 </div>
                 {(staff || canEdit) && (
                   <div className="row actions">
