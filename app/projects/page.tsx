@@ -51,7 +51,7 @@ export default function ProjectsPage() {
             {p.money ? <>
               <BudgetBar budget={Number(p.money.total_budget)} spent={Number(p.money.total_spent)} />
               <p className="meta">ใช้ไป {money(p.money.total_spent)} จาก {money(p.money.total_budget)} · {Number(p.money.remaining_budget) < 0 ? <b style={{ color: 'var(--no)' }}>เกินงบ {money(-p.money.remaining_budget)}</b> : `เหลือ ${money(p.money.remaining_budget)}`}</p>
-            </> : <p className="meta">คุณเป็นผู้เข้าร่วม งบประมาณเปิดให้เฉพาะทีมงาน</p>}
+            </> : <p className="meta">งบประมาณเปิดให้เฉพาะผู้รับผิดชอบ คณะกรรมการ และอาจารย์ที่ปรึกษา</p>}
           </Link>
         ))}
       </div>

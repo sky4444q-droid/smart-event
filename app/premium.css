@@ -356,3 +356,5 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); backdrop-filter: blur(6px); }
 /* ป้ายตัวเลขบนไทล์ไม่ทับชื่อเมนู */
 .tile:has(.tile-badge) { padding-right: 58px; }
 .tile-badge { top: 10px; right: 10px; }
+.role-pick { min-height: 38px; padding: 0 12px; border-radius: 980px; border: 1px solid var(--line); background: #fbfbfc; font-size: .88rem; color: var(--ink-soft); }
+.role-pick:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px #0e4a4f1f; }

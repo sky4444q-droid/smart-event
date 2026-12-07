@@ -104,7 +104,7 @@ async function budget(text: string, user: User, rememberedProject?: string | nul
   const intent = 'งบคงเหลือ';
 
   if (pid && rows.length === 0) {
-    return { intent, text: `ไม่พบ ${pid} ในโครงการที่คุณเกี่ยวข้อง คุณดูได้เฉพาะงบของโครงการที่ตัวเองอยู่หรือดูแล` };
+    return { intent, text: `ไม่พบ ${pid} ในโครงการที่คุณเกี่ยวข้อง งบเปิดให้เฉพาะผู้รับผิดชอบ คณะกรรมการ อาจารย์ที่ปรึกษา และหัวหน้าฝ่าย` };
   }
   if (rows.length === 0) return { intent, text: 'คุณยังไม่มีโครงการที่เกี่ยวข้อง จึงยังไม่มีงบให้ดู' };
 

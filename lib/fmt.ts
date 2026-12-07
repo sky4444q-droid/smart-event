@@ -23,7 +23,9 @@ export const EXPENSE_CATEGORIES = ['ค่ายานพาหนะ', 'ค่�
 export const VENUE_TYPES = ['ห้อง', 'พื้นที่กิจกรรม', 'ล็อกร้านค้า'];
 export const EQUIPMENT_STATUS = ['พร้อมใช้งาน', 'ส่งซ่อม', 'งดใช้งาน'];
 export const REQUEST_TYPES = ['ลาป่วย', 'ลากิจ', 'เช็คเวลากิจกรรม'];
-export const PARTICIPANT_ROLES = ['ผู้เข้าร่วมกิจกรรม', 'อาสาสมัครผู้เข้าร่วม', 'สตาฟดำเนินงาน'];
+export const PARTICIPANT_ROLES = ['ผู้เข้าร่วมกิจกรรม', 'อาสาสมัครผู้เข้าร่วม', 'สตาฟดำเนินงาน', 'คณะกรรมการ'];
+/** ตำแหน่งที่เห็นงบและบิลของโครงการได้ (นอกจากผู้รับผิดชอบและหัวหน้าฝ่าย) */
+export const MONEY_ROLES = ['คณะกรรมการ', 'อาจารย์ที่ดูแล'];
 
 /** สีของป้ายสถานะ */
 export const TAG: Record<string, string> = {

@@ -55,7 +55,7 @@ function ProjectDetail() {
       {p.description && <p style={{ marginBottom: 12 }}>{p.description}</p>}
 
       {d.team ? <HpBar budget={budget} spent={spent} />
-        : <div className="note">งบประมาณและบิลของโครงการนี้เปิดให้เฉพาะผู้รับผิดชอบ สตาฟดำเนินงาน และอาจารย์ที่ดูแล</div>}
+        : <div className="note">งบประมาณและบิลของโครงการนี้เปิดให้เฉพาะผู้รับผิดชอบ คณะกรรมการ อาจารย์ที่ปรึกษา และหัวหน้าฝ่ายกิจการนักศึกษา</div>}
       <Msg text={msg} kind="good" /><Msg text={err} />
 
       {/* บิลที่ใช้จ่าย (เฉพาะทีมงาน) */}
@@ -105,6 +105,14 @@ function ProjectDetail() {
               <div key={m.participant_id} className="card">
                 <div className="row spread">
                   <div><b>{m.users?.full_name}</b><div className="meta">{[m.users?.student_code, m.role_in_project].filter(Boolean).join(' · ')}</div></div>
+                  {canEdit && m.role_in_project !== 'อาจารย์ที่ดูแล' && (
+                    <select aria-label={`ตำแหน่งของ ${m.users?.full_name}`} value={m.role_in_project} className="role-pick"
+                      onChange={async (e) => {
+                        try { await q(sb.from('project_participants').update({ role_in_project: e.target.value }).eq('participant_id', m.participant_id)); ok(`ตั้ง ${m.users?.full_name} เป็น${e.target.value}แล้ว`); } catch (x) { fail(x); }
+                      }}>
+                      {PARTICIPANT_ROLES.map((r) => <option key={r}>{r}</option>)}
+                    </select>
+                  )}
                   {cert ? <FileLink url={cert.certificate_url}>เกียรติบัตร</FileLink>
                     : (d.team || m.student_id === user?.user_id) && <span className="tag off">ยังไม่มีเกียรติบัตร</span>}
                 </div>
