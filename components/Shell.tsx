@@ -17,6 +17,7 @@ export function menuFor(role?: string, hasProjects = false): Item[] {
     { href: '/admin/report/', label: 'รายงานงบ', icon: 'chart' },
     { href: '/admin/venues/', label: 'สถานที่', icon: 'pin' },
     { href: '/admin/equipments/', label: 'อุปกรณ์', icon: 'box' },
+    { href: '/chat/', label: 'ถามระบบ', icon: 'chat' },
   ];
   if (role === 'อาจารย์') return [
     { href: '/requests/', label: 'ใบคำร้องนักศึกษา', short: 'ใบคำร้อง', icon: 'inbox' },
@@ -25,6 +26,7 @@ export function menuFor(role?: string, hasProjects = false): Item[] {
     { href: '/book/', label: 'จองสถานที่', short: 'จองห้อง', icon: 'calendar' },
     { href: '/my-bookings/', label: 'การจองของฉัน', short: 'การจอง', icon: 'list' },
     { href: '/borrow/', label: 'ยืมอุปกรณ์', icon: 'box' },
+    { href: '/chat/', label: 'ถามระบบ', icon: 'chat' },
   ];
   return [
     { href: '/home/', label: 'หน้าหลัก', icon: 'home' },
@@ -34,6 +36,7 @@ export function menuFor(role?: string, hasProjects = false): Item[] {
     { href: '/projects/', label: 'โครงการ', icon: 'folder' },
     { href: '/borrow/', label: 'ยืมอุปกรณ์', icon: 'box' },
     { href: '/certificates/', label: 'เกียรติบัตร', icon: 'award' },
+    { href: '/chat/', label: 'ถามระบบ', icon: 'chat' },
   ];
 }
 export const homeFor = (role?: string) => menuFor(role)[0].href;

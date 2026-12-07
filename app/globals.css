@@ -403,3 +403,24 @@ tfoot td { font-weight: 700; background: #f6f8f7; }
 .mini-hp.mid .mini-track span { background: linear-gradient(180deg, #fde68a, #e9a100); }
 .mini-hp.low .mini-track span, .mini-hp.out .mini-track span { background: linear-gradient(180deg, #fca5a5, #c2412d); }
 .mini-hp.out .num { color: var(--no); font-weight: 700; }
+
+/* ---------- หน้าถามระบบ ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.chat { display: grid; gap: 10px; max-width: 760px; }
+.chat-log { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-height: 260px; max-height: 58dvh; overflow-y: auto; }
+.turn { display: grid; gap: 8px; }
+.bubble { max-width: min(560px, 88%); padding: 10px 14px; border-radius: 16px; line-height: 1.55; }
+.bubble p { margin: 0; }
+.bubble ul { margin: 6px 0 0; padding-left: 18px; }
+.bubble li { margin: 2px 0; }
+.bubble .link { display: inline-block; margin-top: 8px; }
+.bubble.me { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.bubble.bot { justify-self: start; background: var(--mist); color: var(--ink); border-bottom-left-radius: 6px; }
+.bubble.bot.warn { background: #fff6e5; border: 1px solid #f0d49a; }
+.rate { display: flex; gap: 6px; margin-top: 8px; }
+.rate button { min-height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: .82rem; }
+.rate button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chat-suggest button { font-weight: 500; }
+.chat-input { display: flex; gap: 8px; }
+.chat-input input { flex: 1; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: #fff; color: var(--ink); }
+.chat-input .btn { min-width: 84px; }
