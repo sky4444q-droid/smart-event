@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Shell from '@/components/Shell';
 import { Msg } from '@/components/ui';
-import { sb, q } from '@/lib/db';
+import { sb } from '@/lib/db';
 import { useSession, User } from '@/lib/session';
-import { answer, logChat, suggestionsFor, Reply } from '@/lib/chat';
+import { answer, logChat, suggestionsFor, loadMemory, Reply, Memory } from '@/lib/chat';
+import { thaiDate, bkk } from '@/lib/fmt';
 
 type Turn = { id: string; question: string; reply: Reply; logId?: string; helpful?: boolean | null };
 
@@ -13,7 +14,8 @@ export default function ChatPage() {
   const { user } = useSession();
   return (
     <Shell title="">
-      {user && <Chat user={user} />}
+      {/* key ตามผู้ใช้: เปลี่ยนบัญชีแล้วความจำและข้อความเริ่มใหม่ทั้งหมด ไม่ปนกัน */}
+      {user && <Chat key={user.user_id} user={user} />}
     </Shell>
   );
 }
@@ -25,16 +27,18 @@ function Chat({ user }: { user: User }) {
   const [err, setErr] = useState('');
   const log = useRef<HTMLDivElement>(null);
 
-  // ประวัติล่าสุดของตัวเอง (หัวหน้าฝ่ายอ่านได้ทุกคน จึงกรองเฉพาะของตัวเองไว้ด้วย)
+  // หน้าแชทเริ่มว่างทุกครั้ง ไม่ดึงข้อความเก่ามาแสดง
+  // ความจำ: ระยะสั้น = เรื่องที่เพิ่งคุยในหน้านี้ / ระยะยาว = โครงการล่าสุดจาก chat_logs ของผู้ใช้คนนี้เท่านั้น
+  const mem = useRef<Memory>({});
+  const [recall, setRecall] = useState<{ lastProject: string | null; lastTopic: string | null; lastAt: string | null; count: number } | null>(null);
   useEffect(() => {
-    q<any[]>(sb.from('chat_logs').select('log_id,question,answer,intent,is_helpful,created_at')
-      .eq('user_id', user.user_id).order('created_at', { ascending: false }).limit(10))
-      .then((rows) => setTurns(rows.reverse().map((r) => {
-        const [first, ...rest] = String(r.answer).split('\n');
-        return { id: r.log_id, logId: r.log_id, question: r.question, helpful: r.is_helpful, reply: { intent: r.intent, text: first, lines: rest } };
-      })))
-      .catch(() => {});
-  }, [user.user_id]);
+    loadMemory(user).then((m) => { setRecall(m); mem.current.lastProject = m.lastProject; }).catch(() => {});
+  }, [user.user_id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function reset() {
+    setTurns([]); setErr(''); setText('');
+    mem.current = { lastProject: recall?.lastProject || null };
+  }
 
   // เลื่อนกล่องแชทลงไปที่ข้อความล่าสุดเสมอ
   useEffect(() => {
@@ -48,7 +52,9 @@ function Chat({ user }: { user: User }) {
     setBusy(true); setErr(''); setText('');
     const t0 = performance.now();
     try {
-      const reply = await answer(qn, user);
+      const reply = await answer(qn, user, mem.current);
+      if (!['นอกขอบเขต', 'ไม่มีสิทธิ์', 'วิธีใช้งาน'].includes(reply.intent)) mem.current.lastIntent = reply.intent as Memory['lastIntent'];
+      if (reply.project_id) mem.current.lastProject = reply.project_id;
       const id = `t${Date.now()}`;
       setTurns((x) => [...x, { id, question: qn, reply }]);
       const logId = await logChat(user, qn, reply, performance.now() - t0).catch(() => undefined);
@@ -70,7 +76,8 @@ function Chat({ user }: { user: User }) {
       <header className="chat-head">
         <div className="orb" aria-hidden="true"><span /></div>
         <div>
-          <h1>ถามระบบ</h1>
+          <div className="chat-title"><h1>ถามระบบ</h1>
+            {turns.length > 0 && <button type="button" className="newchat" onClick={reset}>แชทใหม่</button>}</div>
           <p>ตอบจากฐานข้อมูลจริง เฉพาะเรื่องงบ การจอง ห้องว่าง อุปกรณ์ และใบคำร้องที่คุณมีสิทธิ์เห็น</p>
         </div>
       </header>
@@ -79,6 +86,12 @@ function Chat({ user }: { user: User }) {
           <div className="chat-empty">
             <p className="chat-hello">สวัสดี คุณ{user.full_name}</p>
             <p className="meta">วันนี้อยากรู้อะไร ลองพิมพ์ถาม หรือกดคำถามตัวอย่างด้านล่าง</p>
+            {recall && recall.count > 0 && (
+              <div className="recall">
+                <p>ครั้งก่อน{recall.lastAt ? ` (${thaiDate(bkk(recall.lastAt).date)})` : ''} คุณถามเรื่อง{recall.lastTopic}{recall.lastProject ? ` ของ ${recall.lastProject}` : ''}</p>
+                {recall.lastProject && <button type="button" onClick={() => ask(`งบ ${recall.lastProject} ตอนนี้เหลือเท่าไหร่`)}>ดูงบ {recall.lastProject} อีกครั้ง</button>}
+              </div>
+            )}
           </div>
         )}
         {turns.map((t) => (

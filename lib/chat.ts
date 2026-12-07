@@ -52,9 +52,19 @@ export function detect(question: string): Intent | null {
   return null;
 }
 
-export async function answer(question: string, user: User): Promise<Reply> {
+/** ความจำของแชท: เรื่องที่คุยค้างในหน้านี้ + โครงการล่าสุดที่ผู้ใช้คนนี้เคยถาม (จาก chat_logs ของตัวเองเท่านั้น) */
+export type Memory = { lastIntent?: Intent | null; lastProject?: string | null };
+
+// คำถามต่อเนื่อง เช่น "แล้วพรุ่งนี้ล่ะ" "โครงการ-002 ล่ะ" "อันนี้ล่ะ" ใช้เรื่องเดิมที่เพิ่งคุย
+const FOLLOW = /^(แล้ว)?\s*(โครงการ\s*-?\s*\d{1,3}|พรุ่งนี้|มะรืน|วันนี้|อันนี้|อันนั้น|อันเดิม|โครงการนี้|โครงการเดิม)?\s*(ล่ะ|หละ|ละ)?\s*[?？]?$/;
+const REFERS = /โครงการนี้|โครงการเดิม|อันนี้|อันนั้น|อันเดิม|ของมัน|ตัวนี้/;
+
+export async function answer(question: string, user: User, mem: Memory = {}): Promise<Reply> {
   const text = question.trim().slice(0, 300);
-  const intent = detect(text);
+  let intent = detect(text);
+  if (!intent && mem.lastIntent && text.length <= 40 && FOLLOW.test(text) && /\S/.test(text.replace(/แล้ว|ล่ะ|หละ|ละ|[?？\s]/g, ''))) {
+    intent = mem.lastIntent;
+  }
   const allowed = allowedFor(user.role);
   const topics = allowed.filter((i) => i !== 'วิธีใช้งาน').map((i) => TOPIC_WORDS[i]).join(', ');
 
@@ -73,7 +83,7 @@ export async function answer(question: string, user: User): Promise<Reply> {
   }
 
   switch (intent) {
-    case 'งบคงเหลือ': return budget(text, user);
+    case 'งบคงเหลือ': return budget(text, user, REFERS.test(text) ? mem.lastProject : null);
     case 'สถานะการจอง': return bookings(user);
     case 'ห้องว่าง': return freeRooms(text);
     case 'อุปกรณ์คงเหลือ': return equipment(text);
@@ -85,15 +95,16 @@ export async function answer(question: string, user: User): Promise<Reply> {
 
 /* ---------- แต่ละเรื่อง ---------- */
 
-async function budget(text: string, user: User): Promise<Reply> {
-  const code = text.match(/โครงการ\s*-?\s*(\d{1,3})/);
+async function budget(text: string, user: User, rememberedProject?: string | null): Promise<Reply> {
+  const m = text.match(/โครงการ\s*-?\s*(\d{1,3})/);
+  const pid = m ? `โครงการ-${m[1].padStart(3, '0')}` : rememberedProject || null;
   let r = sb.from('v_project_budget_summary').select('project_id,project_title,total_budget,total_spent,remaining_budget');
-  if (code) r = r.eq('project_id', `โครงการ-${code[1].padStart(3, '0')}`);
+  if (pid) r = r.eq('project_id', pid);
   const rows = await q<any[]>(r.order('remaining_budget', { ascending: true }));
   const intent = 'งบคงเหลือ';
 
-  if (code && rows.length === 0) {
-    return { intent, text: `ไม่พบ โครงการ-${code[1].padStart(3, '0')} ในโครงการที่คุณเกี่ยวข้อง คุณดูได้เฉพาะงบของโครงการที่ตัวเองอยู่หรือดูแล` };
+  if (pid && rows.length === 0) {
+    return { intent, text: `ไม่พบ ${pid} ในโครงการที่คุณเกี่ยวข้อง คุณดูได้เฉพาะงบของโครงการที่ตัวเองอยู่หรือดูแล` };
   }
   if (rows.length === 0) return { intent, text: 'คุณยังไม่มีโครงการที่เกี่ยวข้อง จึงยังไม่มีงบให้ดู' };
 
@@ -235,4 +246,17 @@ export async function logChat(user: User, question: string, reply: Reply, ms: nu
     intent: reply.intent, project_id: reply.project_id || null, response_ms: Math.max(0, Math.round(ms)),
   }).select('log_id'));
   return rows[0]?.log_id as string | undefined;
+}
+
+/** อ่านความจำระยะยาวของผู้ใช้คนนี้ จากบันทึกของตัวเองเท่านั้น (กรอง user_id ซ้ำกับ RLS) */
+export async function loadMemory(user: User): Promise<{ lastProject: string | null; lastTopic: string | null; lastAt: string | null; count: number }> {
+  const rows = await q<any[]>(sb.from('chat_logs').select('intent,project_id,created_at')
+    .eq('user_id', user.user_id).not('intent', 'in', '("นอกขอบเขต","ไม่มีสิทธิ์","วิธีใช้งาน")')
+    .order('created_at', { ascending: false }).limit(30));
+  return {
+    lastProject: rows.find((r) => r.project_id)?.project_id || null,
+    lastTopic: rows[0]?.intent || null,
+    lastAt: rows[0]?.created_at || null,
+    count: rows.length,
+  };
 }

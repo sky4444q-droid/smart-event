@@ -332,3 +332,23 @@ dialog::backdrop { background: rgba(0, 0, 0, .3); backdrop-filter: blur(6px); }
   /* กล่องแชทพอดีจอ ช่องพิมพ์ไม่ทับข้อความ */
   .chat-log { height: clamp(320px, calc(100dvh - 430px), 720px); max-height: none; min-height: 0; align-content: start; }
 }
+
+/* แชทใหม่ + ความจำครั้งก่อน */
+.chat-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.newchat {
+  min-height: 34px; padding: 0 14px; border-radius: 980px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-soft); font-size: .85rem; font-weight: 500; transition: border-color .2s, transform .2s var(--ease);
+}
+.newchat:hover { border-color: var(--ink-soft); }
+.newchat:active { transform: scale(.96); }
+.recall {
+  margin: 18px auto 0; display: grid; gap: 10px; justify-items: center; padding: 14px 18px; border-radius: 18px;
+  background: linear-gradient(160deg, #f8f5ee, #f3f6f6); border: 1px solid rgba(184, 146, 90, .25); max-width: 460px;
+}
+.recall p { color: var(--ink-soft); font-size: .92rem; }
+.recall button {
+  min-height: 36px; padding: 0 16px; border-radius: 980px; border: 0; background: var(--ink); color: #fff; font-size: .88rem; font-weight: 500;
+  transition: transform .2s var(--ease), background-color .2s;
+}
+.recall button:hover { background: var(--brand); }
+.recall button:active { transform: scale(.96); }
