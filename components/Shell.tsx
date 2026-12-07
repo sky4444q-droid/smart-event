@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { useSession } from '@/lib/session';
 import { canApprove, isStaff, roleLabel } from '@/lib/fmt';
@@ -47,7 +47,6 @@ const isActive = (path: string, href: string) => path === href || path + '/' ===
 export default function Shell({ title, lead, allow, children }:
   { title: string; lead?: string; allow?: (role: string) => boolean; children: ReactNode }) {
   const { user, ready, logout } = useSession();
-  const router = useRouter();
   const path = usePathname();
   const [more, setMore] = useState(false);
   const [hasProjects, setHasProjects] = useState(false);
@@ -57,7 +56,8 @@ export default function Shell({ title, lead, allow, children }:
       .then(({ count }) => setHasProjects((count || 0) > 0));
   }, [user?.user_id, user?.role]);
 
-  useEffect(() => { if (ready && !user) router.replace('/'); }, [ready, user, router]);
+  // โหลดหน้าใหม่ทั้งหน้า (ไม่สลับหน้าในเบราว์เซอร์) กันหน้าเวอร์ชันเก่าค้างหลังเว็บอัปเดต
+  useEffect(() => { if (ready && !user) window.location.replace('/'); }, [ready, user]);
   useEffect(() => { setMore(false); }, [path]);
   if (!ready || !user) return <main aria-busy="true"><Skeleton rows={3} /></main>;
 
@@ -66,7 +66,7 @@ export default function Shell({ title, lead, allow, children }:
   const rest = menu.slice(4);
   const restActive = rest.some((m) => isActive(path, m.href));
   const allowed = !allow || allow(user.role);
-  const out = async () => { await logout(); router.replace('/'); };
+  const out = async () => { await logout(); window.location.replace('/'); };
 
   return (
     <>

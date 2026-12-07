@@ -23,3 +23,11 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
+      # ให้เบราว์เซอร์ถามเซิร์ฟเวอร์ทุกครั้งว่าไฟล์เปลี่ยนไหม กันหน้าเว็บเวอร์ชันเก่าค้างหลังอัปเดต
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+      # ข้อมูลหน้าเว็บแบบ RSC กับหน้า HTML ใช้ที่อยู่เดียวกันได้ บอกเบราว์เซอร์ให้แยกเก็บ
+      - path: /*
+        name: Vary
+        value: RSC, Next-Router-State-Tree, Next-Router-Prefetch

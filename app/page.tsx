@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useSession } from '@/lib/session';
 import { homeFor } from '@/components/Shell';
 import { Msg } from '@/components/ui';
@@ -15,13 +14,12 @@ const DEMO = [
 
 export default function LoginPage() {
   const { user, ready, login } = useSession();
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (ready && user) router.replace(homeFor(user.role)); }, [ready, user, router]);
+  useEffect(() => { if (ready && user) window.location.replace(homeFor(user.role)); }, [ready, user]);
 
 
   async function submit(e: React.FormEvent) {
