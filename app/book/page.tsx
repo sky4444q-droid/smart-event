@@ -7,6 +7,7 @@ import Icon from '@/components/Icon';
 import MonthCalendar from '@/components/MonthCalendar';
 import { EquipmentPicker, Stock, Cart, loadStock, cartItems } from '@/components/booking';
 import { sb, q } from '@/lib/db';
+import { relatedProjects } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { isStaff, bkk, iso, toMin, today, thaiDate, timeOptions, money } from '@/lib/fmt';
 
@@ -17,18 +18,8 @@ const shiftDay = (d: string, n: number) =>
 const START_TIMES = timeOptions(6 * 60, 22 * 60 + 30);
 const END_TIMES = timeOptions(6 * 60 + 30, 23 * 60);
 
-/** โครงการที่ผู้ใช้เกี่ยวข้อง: ถืองบหรือเข้าร่วม (ฝ่ายกิจการนักศึกษาเห็นทุกโครงการ) */
-async function myProjects(user: any): Promise<any[]> {
-  if (!user) return [];
-  const cols = 'project_id,title,owner_type';
-  if (isStaff(user.role)) return q<any[]>(sb.from('projects').select(cols).order('project_id'));
-  const [own, joined] = await Promise.all([
-    q<any[]>(sb.from('projects').select(cols).eq('created_by', user.user_id)),
-    q<any[]>(sb.from('project_participants').select('projects(' + cols + ')').eq('student_id', user.user_id)),
-  ]);
-  const all = [...own, ...joined.map((x) => x.projects).filter(Boolean)];
-  return all.filter((p, i) => all.findIndex((x) => x.project_id === p.project_id) === i);
-}
+/** โครงการที่ผู้ใช้เกี่ยวข้อง (ผู้รับผิดชอบหรือมีชื่อในโครงการ) */
+const myProjects = (user: any) => relatedProjects(user, 'project_id,title,owner_type');
 
 const KINDS = [
   { k: 'space', label: 'ห้องและพื้นที่กิจกรรม', icon: 'pin', match: (t: string) => t !== 'ล็อกร้านค้า' },

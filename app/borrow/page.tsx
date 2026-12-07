@@ -5,6 +5,7 @@ import Shell from '@/components/Shell';
 import { Field, Msg, useAsync } from '@/components/ui';
 import { EquipmentPicker, Stock, Cart, loadStock, cartItems } from '@/components/booking';
 import { sb, q } from '@/lib/db';
+import { relatedProjects } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { iso, toMin, today, timeOptions } from '@/lib/fmt';
 
@@ -21,7 +22,7 @@ export default function BorrowPage() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const projects = useAsync(() => q<any[]>(sb.from('projects').select('project_id,title').order('project_id')), []);
+  const projects = useAsync(() => relatedProjects(user, 'project_id,title'), [user?.user_id]);
   const slotErr = !date ? 'กรุณาเลือกวันที่' : toMin(e) <= toMin(s) ? 'เวลาคืนของต้องหลังเวลารับของ'
     : new Date(iso(date, s)) <= new Date() ? 'เลือกเวลาที่ยังมาไม่ถึง' : '';
 

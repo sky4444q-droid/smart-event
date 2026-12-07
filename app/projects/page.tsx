@@ -5,6 +5,7 @@ import Shell, { Skeleton } from '@/components/Shell';
 import { BudgetBar, Empty, Field, Modal, Msg, useAsync } from '@/components/ui';
 import { ProjectForm } from '@/components/ProjectForm';
 import { sb, q } from '@/lib/db';
+import { relatedProjects } from '@/lib/projects';
 import { useSession } from '@/lib/session';
 import { OWNER_TYPES, PROJECT_TYPES, isStaff, seesAll, money } from '@/lib/fmt';
 
@@ -21,7 +22,7 @@ export default function ProjectsPage() {
     if (!user) return [];
     // รายชื่อโครงการมาจากตาราง projects (RLS กรองให้แล้ว) ส่วนงบมาจากวิวที่เปิดให้เฉพาะทีมงาน
     const [projects, budgets] = await Promise.all([
-      q<any[]>(sb.from('projects').select('project_id,title,owner_type,project_type,fiscal_year,owner:users(full_name)').order('project_id')),
+      relatedProjects(user),
       q<any[]>(sb.from('v_project_budget_summary').select('project_id,total_budget,total_spent,remaining_budget')),
     ]);
     const money = new Map(budgets.map((b) => [b.project_id, b]));
