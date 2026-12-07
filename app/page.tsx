@@ -33,24 +33,40 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login">
-      <h1>ระบบจัดการโครงการ</h1>
-      <p className="lead">งบประมาณ จองสถานที่ และงานนักศึกษา ในที่เดียว</p>
-      <form className="panel" onSubmit={submit} noValidate>
-        <label className="field"><span className="lbl">อีเมล</span>
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@university.ac.th" /></label>
-        <label className="field" style={{ marginTop: 10 }}><span className="lbl">รหัสผ่าน</span>
-          <input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
-        <Msg text={err} />
-        <button className="btn" style={{ width: '100%', marginTop: 12 }} disabled={busy}>{busy ? 'กำลังเข้าสู่ระบบ' : 'เข้าสู่ระบบ'}</button>
-      </form>
-      {/* บัญชีทดลองสำหรับเดโม ลบส่วนนี้ออกก่อนใช้งานจริง */}
-      <div className="demo">
-        <p>บัญชีทดลอง กดเพื่อกรอกอีเมล แล้วใส่รหัสผ่านเอง</p>
-        {DEMO.map((d) => (
-          <button key={d.email} type="button" onClick={() => { setEmail(d.email); setPass(''); }}>{d.role}: {d.email}</button>
-        ))}
-      </div>
+    <div className="auth">
+      <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
+      <section className="auth-intro">
+        <p className="auth-brand"><span className="mark" aria-hidden="true" />Smart Event</p>
+        <h1 className="auth-title">งานกิจกรรมทั้งหมด<br />จบในที่เดียว</h1>
+        <p className="auth-sub">จองห้อง ยืมอุปกรณ์ ส่งใบลาตามวิชา และดูงบโครงการแบบเรียลไทม์ ทุกคนเห็นเฉพาะส่วนที่ตัวเองเกี่ยวข้อง</p>
+        <ul className="auth-points">
+          <li><b>จองห้อง</b><span>เห็นช่วงว่างทันที จองชนกันไม่ได้</span></li>
+          <li><b>ใบคำร้อง</b><span>ส่งถึงอาจารย์ประจำวิชาให้อัตโนมัติ</span></li>
+          <li><b>งบโครงการ</b><span>หลอดงบลดลงทุกครั้งที่อัปบิล</span></li>
+        </ul>
+      </section>
+      <section className="auth-card">
+        <h2>เข้าสู่ระบบ</h2>
+        <p className="meta">ใช้อีเมลมหาวิทยาลัยของคุณ</p>
+        <form onSubmit={submit} noValidate>
+          <label className="field"><span className="lbl">อีเมล</span>
+            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@university.ac.th" /></label>
+          <label className="field"><span className="lbl">รหัสผ่าน</span>
+            <input type="password" autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>
+          <Msg text={err} />
+          <button className="btn btn-lg" disabled={busy}>{busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}</button>
+        </form>
+        {/* บัญชีทดลองสำหรับเดโม ลบส่วนนี้ออกก่อนใช้งานจริง */}
+        <div className="demo">
+          <p>บัญชีทดลอง กดเพื่อกรอกอีเมล แล้วใส่รหัสผ่านเอง</p>
+          <div className="demo-list">
+            {DEMO.map((d) => (
+              <button key={d.email} type="button" onClick={() => { setEmail(d.email); setPass(''); }}>
+                <b>{d.role}</b><span>{d.email}</span></button>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

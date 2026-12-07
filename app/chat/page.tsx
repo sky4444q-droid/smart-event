@@ -12,7 +12,7 @@ type Turn = { id: string; question: string; reply: Reply; logId?: string; helpfu
 export default function ChatPage() {
   const { user } = useSession();
   return (
-    <Shell title="ถามระบบ" lead="ถามเรื่องงบ การจอง ห้องว่าง อุปกรณ์ หรือใบคำร้องของคุณ ระบบตอบจากข้อมูลจริงเฉพาะส่วนที่คุณมีสิทธิ์เห็น">
+    <Shell title="">
       {user && <Chat user={user} />}
     </Shell>
   );
@@ -23,7 +23,7 @@ function Chat({ user }: { user: User }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const end = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
 
   // ประวัติล่าสุดของตัวเอง (หัวหน้าฝ่ายอ่านได้ทุกคน จึงกรองเฉพาะของตัวเองไว้ด้วย)
   useEffect(() => {
@@ -36,7 +36,11 @@ function Chat({ user }: { user: User }) {
       .catch(() => {});
   }, [user.user_id]);
 
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length, busy]);
+  // เลื่อนกล่องแชทลงไปที่ข้อความล่าสุดเสมอ
+  useEffect(() => {
+    const el = log.current; if (!el) return;
+    requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
+  }, [turns, busy]);
 
   async function ask(question: string) {
     const qn = question.trim();
@@ -63,9 +67,19 @@ function Chat({ user }: { user: User }) {
 
   return (
     <div className="chat">
-      <div className="chat-log" aria-live="polite">
+      <header className="chat-head">
+        <div className="orb" aria-hidden="true"><span /></div>
+        <div>
+          <h1>ถามระบบ</h1>
+          <p>ตอบจากฐานข้อมูลจริง เฉพาะเรื่องงบ การจอง ห้องว่าง อุปกรณ์ และใบคำร้องที่คุณมีสิทธิ์เห็น</p>
+        </div>
+      </header>
+      <div className="chat-log" aria-live="polite" ref={log}>
         {turns.length === 0 && !busy && (
-          <div className="bubble bot"><p>สวัสดีครับ คุณ{user.full_name} ถามเรื่องในระบบที่เกี่ยวกับคุณได้เลย หรือกดคำถามตัวอย่างด้านล่าง</p></div>
+          <div className="chat-empty">
+            <p className="chat-hello">สวัสดี คุณ{user.full_name}</p>
+            <p className="meta">วันนี้อยากรู้อะไร ลองพิมพ์ถาม หรือกดคำถามตัวอย่างด้านล่าง</p>
+          </div>
         )}
         {turns.map((t) => (
           <div key={t.id} className="turn">
@@ -83,19 +97,22 @@ function Chat({ user }: { user: User }) {
             </div>
           </div>
         ))}
-        {busy && <div className="bubble bot" aria-busy="true"><p>กำลังค้นข้อมูล…</p></div>}
-        <div ref={end} />
+        {busy && <div className="bubble bot typing" aria-label="กำลังค้นข้อมูล"><i /><i /><i /></div>}
       </div>
 
       <Msg text={err} />
+      <div className="chat-dock">
       <div className="act-chips chat-suggest" role="group" aria-label="คำถามตัวอย่าง">
         {suggestionsFor(user.role).map((s) => <button key={s} type="button" disabled={busy} onClick={() => ask(s)}>{s}</button>)}
       </div>
       <form className="chat-input" onSubmit={(e) => { e.preventDefault(); ask(text); }}>
         <label className="sr-only" htmlFor="chat-q">พิมพ์คำถาม</label>
         <input id="chat-q" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="เช่น งบโครงการ-001 เหลือเท่าไหร่" autoComplete="off" />
-        <button className="btn" disabled={busy || !text.trim()}>ส่ง</button>
+        <button className="send" disabled={busy || !text.trim()} aria-label="ส่งคำถาม">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </form>
+      </div>
     </div>
   );
 }
